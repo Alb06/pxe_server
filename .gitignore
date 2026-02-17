@@ -1,0 +1,88 @@
+# ============================================
+# PXE Server - .gitignore
+# ============================================
+
+# ============================================
+# SENSITIVE FILES - CREDENTIALS & SECRETS
+# ============================================
+
+# Environment variables (contains passwords, API keys, etc.)
+.env
+
+# SSH Keys (private and public)
+ssh/id_homelab
+ssh/id_homelab.pub
+ssh/known_hosts
+*.pem
+*.key
+
+# ============================================
+# USER-SPECIFIC CONFIGURATION FILES
+# ============================================
+
+# Autoinstall user-data files (contain password hashes and SSH keys)
+pxe/http/ubuntu/autoinstall/*/user-data
+pxe/http/raspios/cloud-init/user-data
+
+
+# ============================================
+# LARGE BINARY FILES (downloaded/extracted)
+# ============================================
+
+# Ubuntu ISO files (~2-4GB)
+pxe/http/ubuntu/*.iso
+
+# Extracted boot files from ISO
+pxe/http/ubuntu/*/vmlinuz
+pxe/http/ubuntu/*/initrd
+
+# TFTP boot binaries (downloaded from syslinux/UEFI)
+pxe/tftp/*.efi
+pxe/tftp/efi64/
+pxe/tftp/*.0
+pxe/tftp/*.c32
+
+# ============================================
+# OS & IDE SPECIFIC
+# ============================================
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# VS Code
+.vscode/
+
+# JetBrains IDEs
+.idea/
+
+# ============================================
+# LOGS & TEMPORARY FILES
+# ============================================
+logs/
+*.log
+*.log.*
+tmp/
+temp/
+.tmp/
+*.bak
+*~
+
+# ============================================
+# CLAUDE CODE SETTINGS
+# ============================================
+.claude/
+
+# ============================================
+# RUNTIME DATA FILES (use .example versions)
+# ============================================
+pxe/data/allowed-macs.json
+pxe/data/install-status.json
+
+# ============================================
+# APT CACHE (generated at runtime)
+# ============================================
+pxe/cache/

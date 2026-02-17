@@ -1,0 +1,5 @@
+{
+  "aa:bb:cc:dd:ee:01": {"hostname": "node-01", "ip": "10.0.0.202"},
+  "aa:bb:cc:dd:ee:02": {"hostname": "node-02", "ip": "10.0.0.203"},
+  "aa:bb:cc:dd:ee:03": {"hostname": "node-03", "ip": "10.0.0.204"}
+}

@@ -1,0 +1,5 @@
+{
+  "aa:bb:cc:dd:ee:01": {"hostname": "node-01", "install_count": 0, "allow_reinstall": false, "last_install": null},
+  "aa:bb:cc:dd:ee:02": {"hostname": "node-02", "install_count": 0, "allow_reinstall": false, "last_install": null},
+  "aa:bb:cc:dd:ee:03": {"hostname": "node-03", "install_count": 0, "allow_reinstall": false, "last_install": null}
+}

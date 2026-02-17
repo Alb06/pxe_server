@@ -1,0 +1,2 @@
+instance-id: pxe-server-cloud-init
+local-hostname: pxe-server

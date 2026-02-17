@@ -1,0 +1,61 @@
+# ============================================
+# PXE Server - Docker Compose Configuration
+# ============================================
+# This stack provides PXE boot services:
+#   - dnsmasq: Proxy DHCP + TFTP server
+#   - nginx: HTTP server for boot images and autoinstall configs
+# ============================================
+
+services:
+  # TFTP + Proxy DHCP Server
+  dnsmasq:
+    image: 4km3/dnsmasq:latest
+    container_name: pxe-dnsmasq
+    restart: unless-stopped
+    network_mode: host
+    cap_add:
+      - NET_ADMIN
+    volumes:
+      - ./config/dnsmasq.conf:/etc/dnsmasq.conf:ro
+      - ./tftp:/tftpboot:ro
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # HTTP Server for boot images and configs (Python Flask)
+  http-server:
+    image: python:3.11-alpine
+    container_name: pxe-http-server
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./http:/data:ro
+      - ./http-server:/app
+      - ./data:/app/data
+    working_dir: /app
+    command: sh -c "pip install --no-cache-dir flask jinja2 && python pxe_server.py"
+    # Healthcheck disabled: incompatible with network_mode: host
+    # Service is accessible and functional on port 8001
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # APT Caching Proxy
+  apt-cacher-ng:
+    image: sameersbn/apt-cacher-ng:latest
+    container_name: pxe-apt-cacher
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./cache/apt-cacher-ng:/var/cache/apt-cacher-ng
+    environment:
+      - APT_CACHER_NG_CACHE_DIR=/var/cache/apt-cacher-ng
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"

@@ -1,0 +1,39 @@
+#!ipxe
+# ============================================
+# PXE Boot Redirector
+# ============================================
+# This script redirects to the dynamic boot server
+# which generates boot.ipxe based on MAC address status
+# ============================================
+
+# Configure network
+dhcp net0
+
+# Server configuration
+set server_ip 10.0.0.201
+
+echo
+echo ===============================================
+echo PXE Boot - Contacting server...
+echo ===============================================
+echo MAC Address: ${net0/mac}
+echo Server: ${server_ip}:8001
+echo
+
+# Chain to dynamic boot script (server will check MAC and generate appropriate response)
+chain http://${server_ip}:8001/boot.ipxe?mac=${net0/mac} || goto error
+
+:error
+echo
+echo ===============================================
+echo ERROR: Cannot contact PXE server
+echo ===============================================
+echo Server: ${server_ip}:8001
+echo MAC: ${net0/mac}
+echo
+echo Please verify:
+echo - PXE server is running
+echo - Network connectivity is working
+echo - Firewall allows port 8001
+sleep 30
+exit

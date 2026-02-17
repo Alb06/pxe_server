@@ -1,0 +1,66 @@
+#!ipxe
+# ============================================
+# PXE Boot Script - Generated dynamically by PXE server
+# ============================================
+# MAC: {{ mac }}
+# Hostname: {{ hostname }}
+# Status: {{ status }}
+# ============================================
+
+# Configure network
+dhcp net0
+
+{% if status == "already_installed" %}
+# ============================================
+# Machine already installed - Boot from local disk
+# ============================================
+echo
+echo ===============================================
+echo Machine {{ hostname }} ({{ mac }}) already installed
+echo ===============================================
+echo Installation complete - exiting PXE boot
+echo UEFI will boot from local disk
+echo
+sleep 2
+exit
+
+{% else %}
+# ============================================
+# Installation authorized - Proceeding with PXE install
+# ============================================
+echo
+echo ===============================================
+echo Ubuntu 24.04 Autoinstall
+echo ===============================================
+echo Hostname: {{ hostname }}
+echo MAC: {{ mac }}
+echo Server: 10.0.0.201
+echo
+echo Loading boot files...
+
+# Boot parameters according to Ubuntu official documentation:
+# - ip=dhcp : Configure network via DHCP
+# - cloud-config-url=/dev/null : Prevent redundant ISO downloads (optimization)
+# - url= : URL to the Ubuntu ISO (REQUIRED for live-server)
+# - autoinstall : Enable autoinstall mode
+# - ds=nocloud-net : Cloud-init datasource with network config
+#
+# Reference: https://ubuntu.com/server/docs/install/autoinstall-quickstart
+# Optimization: https://www.molnar-peter.hu/ubuntu-jammy-netinstall-pxe-en.html
+kernel http://10.0.0.201:8001/ubuntu/24.04/vmlinuz ip=dhcp cloud-config-url=/dev/null url=http://10.0.0.201:8001/ubuntu/ubuntu-24.04.3-live-server-amd64.iso autoinstall ds=nocloud-net;s=http://10.0.0.201:8001/ubuntu/autoinstall/{{ hostname }}/ --- console=tty0 console=ttyS0,115200 || goto error
+
+initrd http://10.0.0.201:8001/ubuntu/24.04/initrd || goto error
+
+echo
+echo Booting Ubuntu installer...
+boot
+
+:error
+echo
+echo ===============================================
+echo BOOT ERROR
+echo ===============================================
+echo Failed to load boot files from 10.0.0.201:8001
+sleep 30
+exit
+{% endif %}

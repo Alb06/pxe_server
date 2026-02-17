@@ -1,0 +1,2 @@
+#cloud-config
+# Empty vendor-data file (optional but prevents 404 errors)
